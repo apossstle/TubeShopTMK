@@ -1,0 +1,1160 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТМК - Трубная Металлургическая Компания</title>
+    <!-- Telegram WebApp SDK ПОДКЛЮЧЕН ОДИН РАЗ -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #ffffff;
+            color: #1a1a1a;
+            line-height: 1.5;
+        }
+
+        /* Хедер в стиле ТМК */
+        .tmk-header {
+            background: linear-gradient(135deg, #003366 0%, #004080 100%);
+            color: white;
+            padding: 16px 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 51, 102, 0.2);
+        }
+
+        .tmk-logo {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .tmk-subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 4px;
+            font-weight: 300;
+        }
+
+        /* Навигация */
+        .nav {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-button {
+            flex: 1;
+            padding: 16px;
+            background: none;
+            border: none;
+            color: #1a1a1a;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-bottom: 3px solid transparent;
+        }
+
+            .nav-button:hover {
+                background: #e8f4ff;
+            }
+
+            .nav-button.active {
+                background: #ffffff;
+                color: #0066cc;
+                border-bottom-color: #0066cc;
+            }
+
+        /* Фильтры */
+        .filters-section {
+            background: #ffffff;
+            padding: 16px;
+            border-bottom: 1px solid #e0e0e0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .filters-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #003366;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #666;
+        }
+
+        .filter-select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+            .filter-select:focus {
+                outline: none;
+                border-color: #0066cc;
+                box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.1);
+            }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #0066cc;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .filter-btn.apply {
+                background: #0066cc;
+                color: white;
+            }
+
+                .filter-btn.apply:hover {
+                    background: #0052a3;
+                }
+
+            .filter-btn.reset {
+                background: #ffffff;
+                color: #0066cc;
+            }
+
+                .filter-btn.reset:hover {
+                    background: #e8f4ff;
+                }
+
+        /* Основной контент */
+        .page {
+            display: none;
+            background: #ffffff;
+        }
+
+            .page.active {
+                display: block;
+            }
+
+        /* Заголовки страниц */
+        .page-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #003366;
+            padding: 16px 16px 0;
+        }
+
+        /* Сетка товаров */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            padding: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 12px;
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 12px;
+            }
+        }
+
+        /* Карточка товара - компактная */
+        .product-card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 51, 102, 0.08);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+        }
+
+            .product-card:hover {
+                box-shadow: 0 4px 16px rgba(0, 51, 102, 0.12);
+                transform: translateY(-2px);
+            }
+
+        .product-header {
+            margin-bottom: 12px;
+        }
+
+        .product-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #003366;
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0066cc;
+        }
+
+        .product-details {
+            display: grid;
+            gap: 6px;
+            margin-bottom: 12px;
+            font-size: 12px;
+        }
+
+        .product-detail {
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .product-detail-icon {
+            width: 14px;
+            text-align: center;
+        }
+
+        /* Секция количества - компактная */
+        .quantity-section {
+            margin: 12px 0;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .quantity-title {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #003366;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .quantity-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .quantity-group {
+            text-align: center;
+        }
+
+        .quantity-label {
+            display: block;
+            font-size: 11px;
+            margin-bottom: 4px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .quantity-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 12px;
+            text-align: center;
+            transition: border-color 0.3s ease;
+        }
+
+            .quantity-input:focus {
+                outline: none;
+                border-color: #0066cc;
+                box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.1);
+            }
+
+        .quantity-or {
+            text-align: center;
+            font-weight: 600;
+            color: #0066cc;
+            font-size: 11px;
+        }
+
+        /* Кнопки */
+        .button {
+            background: #0066cc;
+            color: #ffffff;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+            .button:hover {
+                background: #0052a3;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(0, 102, 204, 0.2);
+            }
+
+            .button:active {
+                transform: translateY(0);
+            }
+
+            .button.in-cart {
+                background: #28a745;
+            }
+
+                .button.in-cart:hover {
+                    background: #218838;
+                }
+
+        .button-secondary {
+            background: #ffffff;
+            color: #0066cc;
+            border: 1px solid #0066cc;
+        }
+
+            .button-secondary:hover {
+                background: #e8f4ff;
+            }
+
+        /* Корзина */
+        .cart-item {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 51, 102, 0.08);
+        }
+
+        .cart-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .cart-item-name {
+            font-size: 15px;
+            font-weight: 600;
+            flex: 1;
+            color: #003366;
+        }
+
+        .cart-item-quantity {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 4px;
+            border-left: 3px solid #0066cc;
+        }
+
+        .cart-item-price {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0066cc;
+            margin-bottom: 12px;
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+            .cart-actions button {
+                flex: 1;
+            }
+
+        /* Итог корзины */
+        .cart-total {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 51, 102, 0.08);
+        }
+
+        .total-amount {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0066cc;
+            margin: 12px 0;
+        }
+
+        /* Состояния */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 15px;
+            grid-column: 1 / -1;
+        }
+
+        .error {
+            text-align: center;
+            padding: 20px;
+            color: #dc3545;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 6px;
+            margin: 20px 0;
+            grid-column: 1 / -1;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            background: #f8f9fa;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            margin: 20px 0;
+            grid-column: 1 / -1;
+        }
+
+        /* Бейдж корзины */
+        .cart-badge {
+            background: #dc3545;
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: 600;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #28a745;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            animation: slideDown 0.3s ease;
+        }
+
+            .notification.error {
+                background: #dc3545;
+            }
+
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Статистика фильтров */
+        .filter-stats {
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+            padding: 8px 16px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* Стили для страницы корзины */
+        .cart-container {
+            padding: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Хедер ТМК -->
+        <header class="tmk-header">
+            <div class="tmk-logo">ТМК</div>
+            <div class="tmk-subtitle">Трубная Металлургическая Компания</div>
+        </header>
+
+        <!-- Навигация -->
+        <nav class="nav">
+            <button class="nav-button active" onclick="showPage('catalog')">
+                📦 Каталог
+            </button>
+            <button class="nav-button" onclick="showPage('cart')">
+                🛒 Корзина <span id="cart-badge" class="cart-badge" style="display: none;">0</span>
+            </button>
+        </nav>
+
+        <!-- Страница каталога -->
+        <div id="catalog" class="page active">
+            <h1 class="page-title">Каталог трубной продукции</h1>
+
+            <!-- Секция фильтров -->
+            <div class="filters-section">
+                <div class="filters-title">
+                    <span>🔍 Фильтры</span>
+                </div>
+                <div class="filters-grid">
+                    <!-- Вид продукции -->
+                    <div class="filter-group">
+                        <label class="filter-label">Вид продукции</label>
+                        <select class="filter-select" id="filter-product-type">
+                            <option value="">Все виды</option>
+                        </select>
+                    </div>
+
+                    <!-- Диаметр -->
+                    <div class="filter-group">
+                        <label class="filter-label">Диаметр, мм</label>
+                        <select class="filter-select" id="filter-diameter">
+                            <option value="">Все диаметры</option>
+                        </select>
+                    </div>
+
+                    <!-- Толщина стенки -->
+                    <div class="filter-group">
+                        <label class="filter-label">Толщина стенки, мм</label>
+                        <select class="filter-select" id="filter-wall-thickness">
+                            <option value="">Все толщины</option>
+                        </select>
+                    </div>
+
+                    <!-- Марка стали -->
+                    <div class="filter-group">
+                        <label class="filter-label">Марка стали</label>
+                        <select class="filter-select" id="filter-steel-grade">
+                            <option value="">Все марки</option>
+                        </select>
+                    </div>
+
+                    <!-- ГОСТ -->
+                    <div class="filter-group">
+                        <label class="filter-label">ГОСТ</label>
+                        <select class="filter-select" id="filter-standard">
+                            <option value="">Все ГОСТы</option>
+                        </select>
+                    </div>
+
+                    <!-- Склад -->
+                    <div class="filter-group">
+                        <label class="filter-label">Склад</label>
+                        <select class="filter-select" id="filter-warehouse">
+                            <option value="">Все склады</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-actions">
+                    <button class="filter-btn apply" onclick="applyFilters()">Применить фильтры</button>
+                    <button class="filter-btn reset" onclick="resetFilters()">Сбросить</button>
+                </div>
+            </div>
+
+            <!-- Статистика фильтров -->
+            <div class="filter-stats" id="filter-stats">
+                Показано все товары
+            </div>
+
+            <!-- Сетка товаров -->
+            <div class="products-grid" id="products-list">
+                <div class="loading">🔄 Загрузка товаров...</div>
+            </div>
+        </div>
+
+        <!-- Страница корзины -->
+        <div id="cart" class="page">
+            <h1 class="page-title">Ваша корзина</h1>
+            <div class="cart-container">
+                <div id="cart-items">
+                    <div class="loading">🔄 Загрузка корзины...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Конфигурация
+        const API_BASE = 'http://localhost:5216/api';
+        let cartItems = [];
+        let products = [];
+        let filteredProducts = [];
+        let currentFilters = {
+            productType: '',
+            diameter: '',
+            wallThickness: '',
+            steelGrade: '',
+            standard: '',
+            warehouse: ''
+        };
+
+        // Инициализация приложения
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('🚀 ТМК App запущен!');
+
+            if (window.Telegram && Telegram.WebApp) {
+                const tg = Telegram.WebApp;
+
+                tg.ready();
+                tg.expand();
+                tg.enableClosingConfirmation();
+
+                // Получаем данные пользователя
+                const user = tg.initDataUnsafe?.user;
+                console.log('👤 Telegram User:', user);
+
+                // Настраиваем кнопку "Назад"
+                tg.BackButton.show();
+                tg.BackButton.onClick(() => {
+                    if (window.location.hash === '#cart') {
+                        showPage('catalog');
+                    } else {
+                        tg.close();
+                    }
+                });
+
+                // Показываем приветствие если есть пользователь
+                if (user) {
+                    console.log(`Привет, ${user.first_name}!`);
+                }
+            }
+
+            // Загрузка данных
+            loadProducts();
+            loadCart();
+        });
+
+        // Навигация
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+
+            document.querySelectorAll('.nav-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            document.querySelectorAll('.nav-button').forEach(button => {
+                if (button.textContent.includes(pageId === 'catalog' ? 'Каталог' : 'Корзина')) {
+                    button.classList.add('active');
+                }
+            });
+
+            // Обновляем кнопку "Назад" в Telegram
+            if (window.Telegram && Telegram.WebApp) {
+                const tg = Telegram.WebApp;
+                if (pageId === 'cart') {
+                    tg.BackButton.show();
+                    window.location.hash = '#cart';
+                } else {
+                    window.location.hash = '';
+                }
+            }
+
+            if (pageId === 'cart') {
+                loadCart();
+            }
+        }
+
+        // Загрузка товаров
+        async function loadProducts() {
+            try {
+                const response = await fetch(`${API_BASE}/products`);
+                products = await response.json();
+                filteredProducts = [...products];
+                displayProducts(filteredProducts);
+                populateFilters(products);
+                updateFilterStats();
+            } catch (error) {
+                console.error('Ошибка загрузки товаров:', error);
+                document.getElementById('products-list').innerHTML =
+                    '<div class="error">❌ Ошибка загрузки товаров. Проверьте подключение к бэкенду.</div>';
+            }
+        }
+
+        // Заполнение фильтров
+        function populateFilters(products) {
+            const diameters = [...new Set(products.map(p => p.diameter))].sort((a, b) => a - b);
+            const wallThicknesses = [...new Set(products.map(p => p.wallThickness))].sort((a, b) => a - b);
+            const steelGrades = [...new Set(products.map(p => p.steelGrade))].sort();
+            const standards = [...new Set(products.map(p => p.standard))].sort();
+            const warehouses = [...new Set(products.map(p => p.warehouse))].sort();
+
+            // Заполняем диаметры
+            const diameterSelect = document.getElementById('filter-diameter');
+            diameters.forEach(diameter => {
+                const option = document.createElement('option');
+                option.value = diameter;
+                option.textContent = `${diameter} мм`;
+                diameterSelect.appendChild(option);
+            });
+
+            // Заполняем толщины стенок
+            const wallThicknessSelect = document.getElementById('filter-wall-thickness');
+            wallThicknesses.forEach(thickness => {
+                const option = document.createElement('option');
+                option.value = thickness;
+                option.textContent = `${thickness} мм`;
+                wallThicknessSelect.appendChild(option);
+            });
+
+            // Заполняем марки стали
+            const steelGradeSelect = document.getElementById('filter-steel-grade');
+            steelGrades.forEach(grade => {
+                const option = document.createElement('option');
+                option.value = grade;
+                option.textContent = grade;
+                steelGradeSelect.appendChild(option);
+            });
+
+            // Заполняем ГОСТы
+            const standardSelect = document.getElementById('filter-standard');
+            standards.forEach(standard => {
+                const option = document.createElement('option');
+                option.value = standard;
+                option.textContent = standard;
+                standardSelect.appendChild(option);
+            });
+
+            // Заполняем склады
+            const warehouseSelect = document.getElementById('filter-warehouse');
+            warehouses.forEach(warehouse => {
+                const option = document.createElement('option');
+                option.value = warehouse;
+                option.textContent = warehouse;
+                warehouseSelect.appendChild(option);
+            });
+
+            // Вид продукции (группируем по диаметру и толщине)
+            const productTypes = [...new Set(products.map(p => `Труба ${p.diameter}×${p.wallThickness}`))].sort();
+            const productTypeSelect = document.getElementById('filter-product-type');
+            productTypes.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type;
+                option.textContent = type;
+                productTypeSelect.appendChild(option);
+            });
+        }
+
+        // Применение фильтров
+        function applyFilters() {
+            currentFilters = {
+                productType: document.getElementById('filter-product-type').value,
+                diameter: document.getElementById('filter-diameter').value,
+                wallThickness: document.getElementById('filter-wall-thickness').value,
+                steelGrade: document.getElementById('filter-steel-grade').value,
+                standard: document.getElementById('filter-standard').value,
+                warehouse: document.getElementById('filter-warehouse').value
+            };
+
+            filteredProducts = products.filter(product => {
+                const matchesProductType = !currentFilters.productType ||
+                    `Труба ${product.diameter}×${product.wallThickness}` === currentFilters.productType;
+                const matchesDiameter = !currentFilters.diameter || product.diameter == currentFilters.diameter;
+                const matchesWallThickness = !currentFilters.wallThickness || product.wallThickness == currentFilters.wallThickness;
+                const matchesSteelGrade = !currentFilters.steelGrade || product.steelGrade === currentFilters.steelGrade;
+                const matchesStandard = !currentFilters.standard || product.standard === currentFilters.standard;
+                const matchesWarehouse = !currentFilters.warehouse || product.warehouse === currentFilters.warehouse;
+
+                return matchesProductType && matchesDiameter && matchesWallThickness &&
+                    matchesSteelGrade && matchesStandard && matchesWarehouse;
+            });
+
+            displayProducts(filteredProducts);
+            updateFilterStats();
+        }
+
+        // Сброс фильтров
+        function resetFilters() {
+            document.getElementById('filter-product-type').value = '';
+            document.getElementById('filter-diameter').value = '';
+            document.getElementById('filter-wall-thickness').value = '';
+            document.getElementById('filter-steel-grade').value = '';
+            document.getElementById('filter-standard').value = '';
+            document.getElementById('filter-warehouse').value = '';
+
+            currentFilters = {
+                productType: '',
+                diameter: '',
+                wallThickness: '',
+                steelGrade: '',
+                standard: '',
+                warehouse: ''
+            };
+
+            filteredProducts = [...products];
+            displayProducts(filteredProducts);
+            updateFilterStats();
+        }
+
+        // Обновление статистики фильтров
+        function updateFilterStats() {
+            const statsElement = document.getElementById('filter-stats');
+            const activeFilters = Object.values(currentFilters).filter(val => val !== '').length;
+
+            if (activeFilters === 0) {
+                statsElement.textContent = `Показано все товары (${filteredProducts.length} из ${products.length})`;
+            } else {
+                statsElement.textContent = `Найдено товаров: ${filteredProducts.length} из ${products.length} (применено фильтров: ${activeFilters})`;
+            }
+        }
+
+        // Отображение товаров в сетке
+        function displayProducts(productsToDisplay) {
+            const container = document.getElementById('products-list');
+
+            if (!productsToDisplay || productsToDisplay.length === 0) {
+                container.innerHTML = '<div class="empty-cart">📭 Товары не найдены</div>';
+                return;
+            }
+
+            container.innerHTML = productsToDisplay.map(product => {
+                const inCart = cartItems.some(item => item.productId === product.id);
+                const buttonText = inCart ? '✓ В корзине' : '➕ Добавить в корзину';
+                const buttonClass = inCart ? 'button in-cart' : 'button';
+
+                return `
+                            <div class="product-card">
+                                <div class="product-header">
+                                    <div class="product-name">${product.name}</div>
+                                    <div class="product-price">${product.price.toLocaleString('ru-RU')} руб/т</div>
+                                </div>
+
+                                <div class="product-details">
+                                    <div class="product-detail">
+                                        <span class="product-detail-icon">📏</span>
+                                        <span>${product.diameter}×${product.wallThickness} мм</span>
+                                    </div>
+                                    <div class="product-detail">
+                                        <span class="product-detail-icon">⚙️</span>
+                                        <span>${product.steelGrade}</span>
+                                    </div>
+                                    <div class="product-detail">
+                                        <span class="product-detail-icon">🏭</span>
+                                        <span>${product.warehouse}</span>
+                                    </div>
+                                    <div class="product-detail">
+                                        <span class="product-detail-icon">📦</span>
+                                        <span>${product.stock} м</span>
+                                    </div>
+                                    <div class="product-detail">
+                                        <span class="product-detail-icon">⚖️</span>
+                                        <span>${product.weightPerMeter} кг/м</span>
+                                    </div>
+                                </div>
+
+                                <!-- Поля ввода количества -->
+                                <div class="quantity-section">
+                                    <div class="quantity-title">Выберите количество:</div>
+                                    <div class="quantity-grid">
+                                        <div class="quantity-group">
+                                            <label class="quantity-label">Метры</label>
+                                            <input type="number"
+                                                   id="meters-${product.id}"
+                                                   class="quantity-input"
+                                                   placeholder="0.00"
+                                                   step="0.1"
+                                                   min="0"
+                                                   oninput="convertMetersToTons('${product.id}', ${product.weightPerMeter})">
+                                        </div>
+
+                                        <div class="quantity-or">ИЛИ</div>
+
+                                        <div class="quantity-group">
+                                            <label class="quantity-label">Тонны</label>
+                                            <input type="number"
+                                                   id="tons-${product.id}"
+                                                   class="quantity-input"
+                                                   placeholder="0.000"
+                                                   step="0.001"
+                                                   min="0"
+                                                   oninput="convertTonsToMeters('${product.id}', ${product.weightPerMeter})">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button class="${buttonClass}" onclick="addToCart('${product.id}')" id="cart-btn-${product.id}">
+                                    ${buttonText}
+                                </button>
+                            </div>
+                        `;
+            }).join('');
+        }
+
+        // Загрузка корзины
+        async function loadCart() {
+            try {
+                const response = await fetch(`${API_BASE}/cart`);
+                cartItems = await response.json();
+                displayCart(cartItems);
+                updateCartBadge(cartItems.length);
+                updateProductButtons();
+            } catch (error) {
+                console.error('Ошибка загрузки корзины:', error);
+                document.getElementById('cart-items').innerHTML =
+                    '<div class="error">❌ Ошибка загрузки корзины</div>';
+            }
+        }
+
+        // Обновление кнопок товаров
+        function updateProductButtons() {
+            products.forEach(product => {
+                const button = document.getElementById(`cart-btn-${product.id}`);
+                if (button) {
+                    const inCart = cartItems.some(item => item.productId === product.id);
+                    button.textContent = inCart ? '✓ В корзине' : '➕ Добавить в корзину';
+                    button.className = inCart ? 'button in-cart' : 'button';
+                }
+            });
+        }
+
+        // Отображение корзины
+        function displayCart(cart) {
+            const container = document.getElementById('cart-items');
+
+            if (!cart || cart.length === 0) {
+                container.innerHTML = '<div class="empty-cart">🛒 Корзина пуста</div>';
+                return;
+            }
+
+            let totalPrice = 0;
+
+            container.innerHTML = cart.map(item => {
+                const itemPrice = item.price * item.quantityTons;
+                totalPrice += itemPrice;
+
+                return `
+                            <div class="cart-item">
+                                <div class="cart-item-header">
+                                    <div class="cart-item-name">${item.productName}</div>
+                                </div>
+                                <div class="cart-item-quantity">
+                                    📏 Метры: ${item.quantityMeters} м | ⚖️ Тонны: ${item.quantityTons.toFixed(3)} т
+                                </div>
+                                <div class="cart-item-price">
+                                    💰 ${item.price.toLocaleString('ru-RU')} руб/т × ${item.quantityTons.toFixed(3)}т = ${itemPrice.toFixed(2)} руб
+                                </div>
+                                <div class="cart-actions">
+                                    <button class="button button-secondary" onclick="removeFromCart('${item.productId}')">
+                                        🗑️ Удалить
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+            }).join('') + `
+                        <div class="cart-total">
+                            <div style="font-size: 16px; font-weight: 600; color: #003366;">Общая стоимость:</div>
+                            <div class="total-amount">${totalPrice.toFixed(2)} руб</div>
+                            <button class="button" onclick="clearCart()">
+                                🧹 Очистить корзину
+                            </button>
+                        </div>
+                    `;
+        }
+
+        // Обновление бейджа корзины
+        function updateCartBadge(count) {
+            const badge = document.getElementById('cart-badge');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.style.display = 'inline';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // Добавление в корзину
+        async function addToCart(productId) {
+            try {
+                const metersInput = document.getElementById(`meters-${productId}`);
+                const tonsInput = document.getElementById(`tons-${productId}`);
+
+                const quantityMeters = metersInput ? parseFloat(metersInput.value) || 0 : 0;
+                const quantityTons = tonsInput ? parseFloat(tonsInput.value) || 0 : 0;
+
+                if (quantityMeters === 0 && quantityTons === 0) {
+                    showNotification('❌ Введите количество в метрах или тоннах', 'error');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE}/cart/add`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        productId: productId,
+                        quantityMeters: quantityMeters,
+                        quantityTons: quantityTons
+                    })
+                });
+
+                if (response.ok) {
+                    showNotification('✅ Товар добавлен в корзину');
+
+                    // Очистить поля ввода
+                    if (metersInput) metersInput.value = '';
+                    if (tonsInput) tonsInput.value = '';
+
+                    // Обновить корзину и кнопки
+                    await loadCart();
+                } else {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Ошибка сервера');
+                }
+            } catch (error) {
+                console.error('Ошибка добавления в корзину:', error);
+                showNotification('❌ Ошибка при добавлении в корзину', 'error');
+            }
+        }
+
+        // Удаление из корзины
+        async function removeFromCart(productId) {
+            try {
+                const response = await fetch(`${API_BASE}/cart/${productId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showNotification('🗑️ Товар удален из корзины');
+                    await loadCart();
+                }
+            } catch (error) {
+                console.error('Ошибка удаления из корзины:', error);
+                showNotification('❌ Ошибка при удалении товара', 'error');
+            }
+        }
+
+        // Очистка корзины
+        async function clearCart() {
+            if (!confirm('❓ Вы уверены, что хотите очистить корзину?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/cart/clear`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    showNotification('✅ Корзина очищена');
+                    await loadCart();
+                } else {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Ошибка сервера');
+                }
+            } catch (error) {
+                console.error('Ошибка очистки корзины:', error);
+                showNotification('❌ Ошибка при очистке корзины', 'error');
+            }
+        }
+
+        // Функции конвертации
+        function convertMetersToTons(productId, weightPerMeter) {
+            const metersInput = document.getElementById(`meters-${productId}`);
+            const tonsInput = document.getElementById(`tons-${productId}`);
+
+            if (metersInput && tonsInput) {
+                const meters = parseFloat(metersInput.value) || 0;
+                if (meters === 0) {
+                    tonsInput.value = '';
+                    return;
+                }
+                if (meters > 0 && weightPerMeter > 0) {
+                    const tons = (meters * weightPerMeter) / 1000;
+                    tonsInput.value = tons.toFixed(3);
+                }
+            }
+        }
+
+        function convertTonsToMeters(productId, weightPerMeter) {
+            const metersInput = document.getElementById(`meters-${productId}`);
+            const tonsInput = document.getElementById(`tons-${productId}`);
+
+            if (metersInput && tonsInput) {
+                const tons = parseFloat(tonsInput.value) || 0;
+                if (tons === 0) {
+                    metersInput.value = '';
+                    return;
+                }
+                if (tons > 0 && weightPerMeter > 0) {
+                    const meters = (tons * 1000) / weightPerMeter;
+                    metersInput.value = meters.toFixed(2);
+                }
+            }
+        }
+
+        // Уведомления
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type === 'error' ? 'error' : ''}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

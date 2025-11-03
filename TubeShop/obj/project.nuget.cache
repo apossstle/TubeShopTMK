@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "lYU6TpPlXEE=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\apostle\\Desktop\\TubeShopTMK_2-0-main\\TubeShopBackend\\TubeShopBackend.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\apostle\\.nuget\\packages\\microsoft.aspnetcore.openapi\\9.0.8\\microsoft.aspnetcore.openapi.9.0.8.nupkg.sha512",
+    "C:\\Users\\apostle\\.nuget\\packages\\microsoft.openapi\\1.6.17\\microsoft.openapi.1.6.17.nupkg.sha512"
+  ],
+  "logs": []
+}
