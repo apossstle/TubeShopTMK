@@ -11,7 +11,6 @@ public class CartService
         var existingItem = _cartItems.FirstOrDefault(x => x.ProductId == item.ProductId);
         if (existingItem != null)
         {
-            // Если товар уже в корзине - обновляем количество
             existingItem.QuantityMeters += item.QuantityMeters;
             existingItem.QuantityTons += item.QuantityTons;
         }
@@ -40,19 +39,17 @@ public class CartService
         _cartItems.Clear();
     }
 
-    // Конвертация метров в тонны
     public decimal ConvertMetersToTons(decimal meters, decimal weightPerMeter)
     {
         return meters * weightPerMeter / 1000;
     }
 
-    // Конвертация тонн в метры
     public decimal ConvertTonsToMeters(decimal tons, decimal weightPerMeter)
     {
         return weightPerMeter > 0 ? (tons * 1000) / weightPerMeter : 0;
     }
 }
-// ? ДОБАВЬ В КОНЕЦ ФАЙЛА CartService.cs
+
 public class CartSummary
 {
     public List<CartItem> Items { get; set; } = new();
@@ -65,9 +62,9 @@ public class CartSummary
 
 public decimal CalculateItemDiscount(decimal quantityTons)
     {
-        if (quantityTons >= 50) return 7m;    // 7%
-        if (quantityTons >= 20) return 5m;    // 5%
-        if (quantityTons >= 10) return 3m;    // 3%
+        if (quantityTons >= 50) return 7m;    
+        if (quantityTons >= 20) return 5m;    
+        if (quantityTons >= 10) return 3m;    
         return 0m;
     }
 
@@ -82,7 +79,6 @@ public decimal CalculateItemDiscount(decimal quantityTons)
             totalTons += item.QuantityTons;
             totalPrice += item.Price * item.QuantityTons;
 
-            // Добавляем скидку для каждого товара
             item.DiscountPercent = CalculateItemDiscount(item.QuantityTons);
             item.FinalPrice = item.Price * item.QuantityTons * (1 - item.DiscountPercent / 100);
         }
@@ -99,4 +95,5 @@ public decimal CalculateItemDiscount(decimal quantityTons)
             DiscountAmount = discountAmount,
             FinalPrice = totalPrice - discountAmount
         };
+
     }
