@@ -313,24 +313,20 @@
             Telegram.WebApp.ready();
             Telegram.WebApp.expand();
 
-            // Кнопка "Назад" ведет на главную
             Telegram.WebApp.BackButton.show();
             Telegram.WebApp.BackButton.onClick(() => {
                 window.location.href = 'index.html';
             });
 
-            // Главная кнопка "Закрыть"
             Telegram.WebApp.MainButton.setText('Закрыть магазин');
             Telegram.WebApp.MainButton.onClick(() => {
                 Telegram.WebApp.close();
             });
             Telegram.WebApp.MainButton.show();
 
-            // Автозаполнение данных пользователя Telegram
             const user = Telegram.WebApp.initDataUnsafe?.user;
             if (user) {
                 console.log('👤 Пользователь Telegram:', user);
-                // Можно использовать для автозаполнения формы
             }
         }
     </script>
@@ -409,17 +405,16 @@
 
         async function clearCart() {
             await fetch('/api/cart/clear', { method: 'POST' });
-            window.location.reload(); // 🔥 ПРОСТО ПЕРЕЗАГРУЗКА СТРАНИЦЫ
+            window.location.reload();
         }
 
-        // 🔥 ДЕЛАЕМ cartItems ГЛОБАЛЬНОЙ ПЕРЕМЕННОЙ
         if (window.loadCart) {
             const originalLoadCart = window.loadCart;
             window.loadCart = async function () {
                 await originalLoadCart();
-                // Теперь cartItems доступна глобально
             }
         }
     </script>
 </body>
+
 </html> 
