@@ -59,7 +59,6 @@ public class ProductsController : ControllerBase
         return Ok(product);
     }
 
-    // НОВЫЙ ENDPOINT ДЛЯ РАСЧЕТА СКИДОК
     [HttpPost("calculate-discount")]
     public IActionResult CalculateDiscount([FromBody] DiscountRequest request)
     {
@@ -86,7 +85,6 @@ public class ProductsController : ControllerBase
         }
     }
 
-    // НОВЫЙ ENDPOINT ДЛЯ ПОЛУЧЕНИЯ ПРАВИЛ СКИДОК
     [HttpGet("discount-rules")]
     public IActionResult GetDiscountRules()
     {
@@ -95,7 +93,6 @@ public class ProductsController : ControllerBase
     }
 }
 
-// МОДЕЛИ ДЛЯ СКИДОК (оставляем в этом файле)
 public class DiscountRequest
 {
     public decimal TotalPrice { get; set; }
@@ -108,4 +105,5 @@ public class DiscountResponse
     public decimal DiscountAmount { get; set; }
     public decimal FinalPrice { get; set; }
     public NextDiscountInfo? NextDiscount { get; set; }
+
 }
