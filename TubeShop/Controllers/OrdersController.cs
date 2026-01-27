@@ -1,4 +1,3 @@
-// Controllers/OrdersController.cs
 using Microsoft.AspNetCore.Mvc;
 using TubeShopBackend.Models;
 
@@ -21,25 +20,23 @@ namespace TubeShopBackend.Controllers
         {
             try
             {
-                // Твой код из пункта 3 здесь...
                 if (order == null || order.Items == null || !order.Items.Any())
                 {
-                    return BadRequest(new { error = "Заказ не может быть пустым" });
+                    return BadRequest(new { error = "Г‡Г ГЄГ Г§ Г­ГҐ Г¬Г®Г¦ГҐГІ ГЎГ»ГІГј ГЇГіГ±ГІГ»Г¬" });
                 }
 
-                // Остальная логика валидации...
 
                 return Ok(new
                 {
                     success = true,
                     orderId = order.OrderId,
-                    message = "Заказ успешно оформлен!"
+                    message = "Г‡Г ГЄГ Г§ ГіГ±ГЇГҐГёГ­Г® Г®ГґГ®Г°Г¬Г«ГҐГ­!"
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Ошибка при создании заказа");
-                return StatusCode(500, new { error = "Произошла ошибка при обработке заказа" });
+                _logger.LogError(ex, "ГЋГёГЁГЎГЄГ  ГЇГ°ГЁ Г±Г®Г§Г¤Г Г­ГЁГЁ Г§Г ГЄГ Г§Г ");
+                return StatusCode(500, new { error = "ГЏГ°Г®ГЁГ§Г®ГёГ«Г  Г®ГёГЁГЎГЄГ  ГЇГ°ГЁ Г®ГЎГ°Г ГЎГ®ГІГЄГҐ Г§Г ГЄГ Г§Г " });
             }
         }
 
@@ -55,4 +52,5 @@ namespace TubeShopBackend.Controllers
             return (inn.Length == 10 || inn.Length == 12) && inn.All(char.IsDigit);
         }
     }
+
 }
